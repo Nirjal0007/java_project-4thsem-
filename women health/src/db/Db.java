@@ -17,7 +17,8 @@ public class Db {
             + "  id INT PRIMARY KEY AUTO_INCREMENT,"
             + "  username VARCHAR(50) UNIQUE NOT NULL,"
             + "  password VARCHAR(255) NOT NULL,"
-            + "  full_name VARCHAR(100)"
+            + "  full_name VARCHAR(100),"
+            + "  profile_image VARCHAR(255)"  // new column for profile image
             + ")";
 
         String posts = ""
@@ -25,7 +26,7 @@ public class Db {
             + "  id INT PRIMARY KEY AUTO_INCREMENT,"
             + "  user_id INT NOT NULL,"
             + "  content TEXT NOT NULL,"
-            + "  likes INT DEFAULT 0,"        /* optional legacy columns (unused by new logic) */
+            + "  likes INT DEFAULT 0,"
             + "  dislikes INT DEFAULT 0,"
             + "  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,"
             + "  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE"

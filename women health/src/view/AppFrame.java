@@ -4,7 +4,6 @@ import controller.AuthController;
 import controller.ChatBotController;
 import controller.FeedController;
 import dao.PostDao;
-import dao.UserDao;
 import db.Db;
 import model.User;
 
@@ -12,17 +11,16 @@ import javax.swing.*;
 import java.awt.*;
 
 public class AppFrame extends JFrame {
+
     private final CardLayout cards = new CardLayout();
     private final JPanel root = new JPanel(cards);
 
-    private final UserDao userDao = new UserDao();
     private final PostDao postDao = new PostDao();
-
-    private final AuthController authController = new AuthController(userDao);
     private final FeedController feedController = new FeedController(postDao);
     private final ChatBotController chatBotController = new ChatBotController();
+    private final AuthController authController = new AuthController();
 
-    private User loggedInUser;  // <-- keep track of logged-in user
+    private User loggedInUser;
 
     public AppFrame() {
         super("Women’s Health — MVC");
@@ -32,26 +30,28 @@ public class AppFrame extends JFrame {
         setLocationRelativeTo(null);
 
         LoginView loginView = new LoginView(
-            (User user) -> {
-                this.loggedInUser = user;
-                feedController.setCurrentUser(user);
-                FeedView feedView = new FeedView(
-                    user,
-                    feedController,
-                    chatBotController,
-                    this::goLogin,
-                    this::goProfile   // <-- add navigation to profile
-                );
-                root.add(feedView, "FEED");
-                showCard("FEED");
-            },
-            this::goRegister,
-            authController
+    authController,
+    (User user) -> {
+        this.loggedInUser = user;
+        feedController.setCurrentUser(user);
+        FeedView feedView = new FeedView(
+            user,
+            feedController,
+            chatBotController,
+            this::goLogin,
+            this::goProfile
         );
+        root.add(feedView, "FEED");
+        showCard("FEED");
+    },
+    this::goRegister
+);
+
 
         RegisterView registerView = new RegisterView(
             this::goLogin,
-            authController
+            authController,
+            null
         );
 
         root.add(loginView, "LOGIN");
@@ -87,4 +87,6 @@ public class AppFrame extends JFrame {
     private void goBackToFeed() {
         showCard("FEED");
     }
+
+    
 }

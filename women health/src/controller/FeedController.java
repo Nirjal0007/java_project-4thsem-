@@ -1,8 +1,12 @@
 package controller;
 
 import dao.PostDao;
+import db.Db;
 import model.Post;
 import model.User;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.util.List;
 
 public class FeedController {
@@ -70,4 +74,18 @@ public class FeedController {
         if (currentUser == null || text == null || text.trim().isEmpty()) return;
         postDao.addComment(currentUser.id, postId, text.trim());
     }
+
+    public boolean updatePost(int postId, String newContent) {
+    String sql = "UPDATE posts SET content=? WHERE id=?";
+    try (Connection c = Db.getConnection();
+         PreparedStatement ps = c.prepareStatement(sql)) {
+        ps.setString(1, newContent);
+        ps.setInt(2, postId);
+        return ps.executeUpdate() > 0;
+    } catch (Exception e) {
+        e.printStackTrace();
+        return false;
+    }
+}
+
 }
